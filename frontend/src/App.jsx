@@ -294,20 +294,24 @@ const chartPoints = useMemo(() => {
       }
     );
   }
-
-  function formatDateTime(date) {
+function formatDateTime(date) {
   if (!date) return "Unknown date";
 
-  // Backend timestamps are stored in UTC
-  const utcDate = new Date(
-    date.endsWith("Z") ? date : `${date}Z`
-  );
+  let dateString = String(date).trim();
 
-  if (Number.isNaN(utcDate.getTime())) {
+  // Backend sends timestamps without timezone information.
+  // Treat them as UTC before converting to Indian time.
+  if (!/[zZ]|[+-]\d{2}:\d{2}$/.test(dateString)) {
+    dateString += "Z";
+  }
+
+  const parsedDate = new Date(dateString);
+
+  if (Number.isNaN(parsedDate.getTime())) {
     return "Unknown date";
   }
 
-  return utcDate.toLocaleString("en-GB", {
+  return parsedDate.toLocaleString("en-GB", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -316,7 +320,7 @@ const chartPoints = useMemo(() => {
     hour12: true,
     timeZone: "Asia/Kolkata",
   });
-}
+} 
   function formatSleep(hours) {
     const numericHours = Number(hours);
 
