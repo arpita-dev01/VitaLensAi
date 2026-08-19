@@ -187,36 +187,44 @@ function App() {
     formatDate(record.createdAt)
   );
 
-  const chartPoints = useMemo(() => {
-    if (chartValues.length < 2) return "";
+ const chartPoints = useMemo(() => {
+  if (chartValues.length === 0) return "";
 
-    const width = 700;
-    const height = 200;
+  const width = 700;
+  const height = 200;
 
-    const minScore = Math.min(...chartValues);
-    const maxScore = Math.max(...chartValues);
+  // If there is only one record,
+  // show it as a horizontal line.
+  if (chartValues.length === 1) {
+    const value = chartValues[0];
 
-    const range =
-      maxScore - minScore === 0
-        ? 1
-        : maxScore - minScore;
+    return `0,100 700,100`;
+  }
 
-    return chartValues
-      .map((value, index) => {
-        const x =
-          (width / (chartValues.length - 1)) *
-          index;
+  const minScore = Math.min(...chartValues);
+  const maxScore = Math.max(...chartValues);
 
-        const normalized =
-          (value - minScore) / range;
+  const range =
+    maxScore - minScore === 0
+      ? 1
+      : maxScore - minScore;
 
-        const y =
-          height - normalized * 150 - 20;
+  return chartValues
+    .map((value, index) => {
+      const x =
+        (width / (chartValues.length - 1)) *
+        index;
 
-        return `${x},${y}`;
-      })
-      .join(" ");
-  }, [chartValues]);
+      const normalized =
+        (value - minScore) / range;
+
+      const y =
+        height - normalized * 150 - 20;
+
+      return `${x},${y}`;
+    })
+    .join(" ");
+}, [chartValues]);
 
   // =========================================================
   // HELPERS
