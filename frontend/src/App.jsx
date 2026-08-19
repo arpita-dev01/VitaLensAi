@@ -296,27 +296,27 @@ const chartPoints = useMemo(() => {
   }
 
   function formatDateTime(date) {
-    if (!date) return "Unknown date";
+  if (!date) return "Unknown date";
 
-    const parsedDate = new Date(date);
+  // Backend timestamps are stored in UTC
+  const utcDate = new Date(
+    date.endsWith("Z") ? date : `${date}Z`
+  );
 
-    if (Number.isNaN(parsedDate.getTime())) {
-      return "Unknown date";
-    }
-
-    return parsedDate.toLocaleString(
-      "en-GB",
-      {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-      }
-    );
+  if (Number.isNaN(utcDate.getTime())) {
+    return "Unknown date";
   }
 
+  return utcDate.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  });
+}
   function formatSleep(hours) {
     const numericHours = Number(hours);
 
