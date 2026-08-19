@@ -175,34 +175,76 @@ function App() {
       ? "Good"
       : "Needs Attention";
 
-  // =========================================================
-  // CHART DATA
-  // =========================================================
+// =========================================================
+// CHART DATA
+// =========================================================
 
-  const chartValues = recentHistory.map((record) =>
+const filteredHistory = useMemo(() => {
+  const days = timeRange === "7 DAYS" ? 7 : 30;
+
+  const cutoffDate = new Date();
+
+  cutoffDate.setDate(
+    cutoffDate.getDate() - days
+  );
+
+  return recentHistory
+    .filter((record) => {
+      const recordDate = new Date(
+        record.createdAt
+      );
+
+      return recordDate >= cutoffDate;
+    })
+    .sort(
+      (a, b) =>
+        new Date(a.createdAt) -
+        new Date(b.createdAt)
+    );
+}, [recentHistory, timeRange]);
+
+
+const chartValues = filteredHistory.map(
+  (record) =>
     Number(record.score) || 0
-  );
+);
 
-  const chartLabels = recentHistory.map((record) =>
+
+const chartLabels = filteredHistory.map(
+  (record) =>
     formatDate(record.createdAt)
-  );
+);
 
- const chartPoints = useMemo(() => {
-  if (chartValues.length === 0) return "";
+
+const chartPoints = useMemo(() => {
+
+  if (chartValues.length === 0) {
+    return "";
+  }
 
   const width = 700;
   const height = 200;
 
-  // If there is only one record,
-  // show it as a horizontal line.
+  // Only one health record
   if (chartValues.length === 1) {
-    const value = chartValues[0];
 
-    return `0,100 700,100`;
+    const score = chartValues[0];
+
+    const y =
+      height -
+      (score / 100) * 150 -
+      20;
+
+    return `0,${y} 700,${y}`;
   }
 
-  const minScore = Math.min(...chartValues);
-  const maxScore = Math.max(...chartValues);
+  const minScore = Math.min(
+    ...chartValues
+  );
+
+  const maxScore = Math.max(
+    ...chartValues
+  );
 
   const range =
     maxScore - minScore === 0
@@ -211,19 +253,24 @@ function App() {
 
   return chartValues
     .map((value, index) => {
+
       const x =
-        (width / (chartValues.length - 1)) *
+        (width /
+          (chartValues.length - 1)) *
         index;
 
       const normalized =
         (value - minScore) / range;
 
       const y =
-        height - normalized * 150 - 20;
+        height -
+        normalized * 150 -
+        20;
 
       return `${x},${y}`;
     })
     .join(" ");
+
 }, [chartValues]);
 
   // =========================================================
