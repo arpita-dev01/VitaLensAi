@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 
-const API_BASE_URL = "http://127.0.0.1:5000/api";
-
+const API_BASE_URL = "https://vitalensai.onrender.com/api";
 const DEFAULT_HEALTH_DATA = {
   age: "",
   steps: "",
@@ -478,9 +477,9 @@ function App() {
       setAnalysis(
         "Unable to connect to the VitaLens AI backend."
       );
-      setRecommendation(
-        "Make sure your Flask backend is running on http://127.0.0.1:5000."
-      );
+    setRecommendation(
+  "Unable to connect to the VitaLens AI backend."
+);
     } finally {
       setLoading(false);
     }
